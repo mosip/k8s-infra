@@ -23,7 +23,7 @@
 * [Nginx](./nginx/) Webserver deployment steps. Used for exposing services to external world along with ingress in on-prem mode k8s clusters.
 * [Alerting](./alerting/README.md)
 * [logging](./logging/README.md)
-* [Observation stack](./observtaion/README.md) setup.
+* [Observation stack](./observation/README.md) setup.
   * Contains below mentions apps for Observation stack.
     * [Rancher UI](apps/rancher-ui/README.md) Rancher UI installation.
     * [Keycloak](apps/keycloak/README.md) Installation for RBAC for k8 cluster access.
