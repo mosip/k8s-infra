@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# setup_ssl_cronjob.sh
+# certs_renew_cron.sh
 # Validates prerequisites and sets up the SSL renewal cron job.
 # Run this once on the VM to register the cron job.
 # =============================================================================
@@ -153,7 +153,7 @@ info "Log file ready: ${LOG_FILE}"
 sudo tee "$CRON_FILE" > /dev/null <<EOF
 # SSL Certificate Renewal Check
 # Runs daily at midnight — only renews if expiry is within 7 days
-# Managed by: setup_ssl_cronjob.sh
+# Managed by: certs_renew_cron.sh
 # Logs to: ${LOG_FILE}
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 

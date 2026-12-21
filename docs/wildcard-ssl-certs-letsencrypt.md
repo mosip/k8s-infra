@@ -8,7 +8,7 @@ sudo apt install certbot python3-certbot-nginx
 ```
 * Generate certificates for your domain name.
 ```
-sudo certbot certonly --agree-tos --manual --preferred-challenges=dns -d *.sandbox.xyz.net -d sandbox.xyz.net
+sudo certbot certonly --agree-tos --manual --preferred-challenges=dns -d '*.sandbox.xyz.net' -d sandbox.xyz.net
 ```
    * The default challenge HTTP is changed to DNS challenge, as we require wildcard certificates.
    * Create a DNS record in your DNS service of type TXT with host `_acme-challenge.mosip.xyz.net`, with the string prompted by the script.
@@ -38,7 +38,7 @@ If `certbot.timer` isn't listed, enable it with `sudo systemctl enable --now cer
 > * issue the certificate with your DNS provider's certbot plugin instead of `--manual`, so `certbot renew` can create the TXT record itself. For example, with Route 53:
 >   ```
 >   sudo apt install python3-certbot-dns-route53
->   sudo certbot certonly --agree-tos --dns-route53 --cert-name sandbox.xyz.net -d *.sandbox.xyz.net -d sandbox.xyz.net
+>   sudo certbot certonly --agree-tos --dns-route53 --cert-name sandbox.xyz.net -d '*.sandbox.xyz.net' -d sandbox.xyz.net
 >   ```
 >   Other plugins: `python3-certbot-dns-cloudflare`, `python3-certbot-dns-google`, `python3-certbot-dns-digitalocean`, …
 
@@ -47,7 +47,7 @@ If `certbot.timer` isn't listed, enable it with `sudo systemctl enable --now cer
 * **On AWS with Route 53:** use [renew_ssl_certs.sh](../utils/ssl_renewel_util/README.md).
 * **Certificate issued with `--manual`:** renew it in place before it expires by running the same command with the existing certificate's name. Answer certbot's prompts: choose to renew and replace the certificate if asked, then create the new TXT record.
   ```
-  sudo certbot certonly --agree-tos --manual --preferred-challenges=dns --cert-name sandbox.xyz.net -d *.sandbox.xyz.net -d sandbox.xyz.net
+  sudo certbot certonly --agree-tos --manual --preferred-challenges=dns --cert-name sandbox.xyz.net -d '*.sandbox.xyz.net' -d sandbox.xyz.net
   sudo systemctl reload nginx
   ```
   Deploy hooks only run for `certbot renew`, so reload nginx yourself here. Don't move `/etc/letsencrypt/live` aside or rename `-0001` directories by hand; that leaves duplicate certificates and renewal configs behind.
