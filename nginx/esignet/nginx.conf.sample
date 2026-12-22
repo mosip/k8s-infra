@@ -39,10 +39,22 @@ http {
     #ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3; # Dropping SSLv3, ref: POODLE
     #ssl_prefer_server_ciphers on;
 
-    ssl_protocols TLSv1.2 TLSv1.3;
+    # TLS policy (mosip/infra#605): TLS 1.3 only, AES-256 preferred, post-quantum
+    # hybrid key exchange preferred. Use with an ECDSA P-384 certificate.
+    ssl_protocols TLSv1.3;
     ssl_prefer_server_ciphers on;
+    ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256;
 
-    ssl_ciphers 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:!ECDSA:!SHA1:!aNULL:!eNULL:!EXPORT:!DES:!3DES:!MD5:!PSK:!RC4';
+    # Key exchange groups in server preference order. "/" separates tiers, so a
+    # client that supports SecP384r1MLKEM1024 gets it even if it sent a key share
+    # for a lower tier first (OpenSSL >= 3.5 group syntax; no spaces allowed).
+    # The ML-KEM groups need OpenSSL >= 3.5 (Ubuntu 26.04). On older OpenSSL,
+    # install.sh changes this line to: ssl_ecdh_curve secp384r1;
+    # HARDENING: tiers after the first are for client compatibility (current
+    # browsers offer only X25519MLKEM768). Once all clients support
+    # SecP384r1MLKEM1024, remove X25519MLKEM768 and secp384r1, and keep only
+    # TLS_AES_256_GCM_SHA384 in Ciphersuites above.
+    ssl_ecdh_curve SecP384r1MLKEM1024/X25519MLKEM768/secp384r1;
 
     ssl_session_cache shared:SSL:10m;
     ssl_session_timeout 10m;
