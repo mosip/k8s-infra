@@ -54,6 +54,12 @@
   ```bash
   sudo ./install.sh
   ```
+  `install.sh` prompts for each value, unless it is already set as a `cluster_*` environment variable for the root process. Ubuntu 26.04 ships `sudo-rs` as `sudo`. It ignores `sudo -E` (`preserving the entire environment is not supported, '-E' is ignored`), so exported values don't reach the script and it prompts for every value. To run without prompts, export the `cluster_*` variables and pass them explicitly:
+  ```bash
+  sudo env $(env | grep '^cluster_' | xargs) ./install.sh
+  # or name each variable: sudo --preserve-env=cluster_env_domain,cluster_nginx_internal_ip,... ./install.sh
+  ```
+  Check the certificate paths carefully. `cluster_nginx_certs` is `fullchain.pem` and `cluster_nginx_cert_key` is `privkey.pem`; if both point to `fullchain.pem`, `nginx -t` fails with `cannot load certificate key ... No supported data to decode`.
 ## Post installation
 * After installation check Nginx status:
   ```
