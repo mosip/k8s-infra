@@ -121,9 +121,11 @@ Send Slack alert (yellow) — "Renewal starting, X days left"
        │
        ▼
 Run: certbot certonly --dns-route53 --cert-name <lineage> \
+            --key-type ecdsa --elliptic-curve secp384r1 \
+            --preferred-chain "ISRG Root X2" \
             --deploy-hook "systemctl reload nginx"
   - Creates DNS TXT record in Route53 automatically
-  - Waits 30s for propagation
+  - Waits until Route53 reports the change as applied
   - Let's Encrypt verifies domain ownership
   - Issues a new certificate
   - Updates symlinks in /etc/letsencrypt/live/ in place
@@ -134,6 +136,9 @@ Run: certbot certonly --dns-route53 --cert-name <lineage> \
        │
        ▼
 Verify new expiry is later than old expiry
+       │
+       ▼
+Check the new certificate's curve and where its chain ends (warning only)
        │
        ▼
 Send Slack alert (green) — "Renewed successfully, new expiry: <date>"
@@ -175,7 +180,16 @@ All configurable values are at the top of `renew_ssl_certs.sh`:
 SLACK_WEBHOOK_URL="https://hooks.slack.com/services/..."   # Slack incoming webhook URL
 LOG_FILE="/var/log/ssl_cert_renewal.log"                   # Log file path
 DAYS_THRESHOLD=7                                           # Renew if expiry is within this many days
+CERT_KEY_TYPE="ecdsa"                                      # ecdsa | rsa
+CERT_ELLIPTIC_CURVE="secp384r1"                            # used when CERT_KEY_TYPE=ecdsa
+CERT_PREFERRED_CHAIN="ISRG Root X2"                        # "" = Let's Encrypt default chain (ends at ISRG Root X1, RSA)
 ```
+
+The `CERT_*` values are the certificate policy from [SSL Certificates with Let's Encrypt](../../docs/wildcard-ssl-certs-letsencrypt.md#certificate-policy). The script passes them on every run, so certbot keeps them in the certificate's renewal config and a renewal can't fall back to P-256 or the RSA chain. After a renewal it logs the new key and the end of the chain, with a warning if either doesn't match.
+
+> **Older clients:** if a client you need doesn't trust ISRG Root X2, set `CERT_PREFERRED_CHAIN=""`. The certificate stays P-384, and the chain goes back to ISRG Root X1.
+>
+> **Existing certificates:** the script only renews when the certificate is within `DAYS_THRESHOLD` days of expiry, so an existing P-256 certificate moves to P-384 at its next renewal, not straight away.
 
 > The certificate to renew is **not** configured here — it is derived at runtime from the certificate nginx is serving (via `nginx -T`), so the same script works unchanged across hosts that serve different domains.
 
