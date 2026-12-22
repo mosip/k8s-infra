@@ -22,10 +22,35 @@
   ```
 * Nginx machine details are updated in `hosts.ini`.
 ## Installation
-* Enable ufw and open required ports:
-  ```ansible
-  ansible-playbook -i hosts.ini nginx_ports.yaml
-  ```
+* Enable ufw and open the required ports, using **either** Ansible **or** the manual commands below.
+  * **With Ansible** (from a machine that can reach this node):
+    ```ansible
+    ansible-playbook -i hosts.ini nginx_ports.yaml
+    ```
+  * **Manually** (on this node), with the same rules as `nginx_ports.yaml`:
+
+    | Port | Used for | Allowed on |
+    |---|---|---|
+    | 22 | SSH (`OpenSSH`) | All interfaces |
+    | 443 | Public and internal HTTPS | All interfaces |
+    | 9000 | MinIO | All interfaces |
+    | 5432 | Postgres (stream) | Internal IP only |
+    | 61616 | ActiveMQ (stream) | Internal IP only |
+
+    ```bash
+    NGINX_INTERNAL_IP="<internal-ip-of-this-node>"   # the same IP you give install.sh
+    sudo apt install -y ufw
+    # Allow SSH FIRST, or enabling ufw cuts off your session.
+    sudo ufw allow OpenSSH
+    sudo ufw allow 443/tcp                                          # public + internal HTTPS
+    sudo ufw allow 9000/tcp                                         # MinIO
+    sudo ufw allow proto tcp to $NGINX_INTERNAL_IP port 5432        # Postgres (stream), internal interface only
+    sudo ufw allow proto tcp to $NGINX_INTERNAL_IP port 61616       # ActiveMQ (stream), internal interface only
+    sudo ufw --force enable
+    sudo ufw status numbered
+    ```
+  * On a cloud VM (for example AWS), the security group must allow the same ports. ufw is an extra layer on the VM; it doesn't replace the security group.
+  * If `sudo ufw allow OpenSSH` says the profile is unknown (openssh-server not installed from the Ubuntu package), use `sudo ufw allow 22/tcp`.
 * Configure nginx.conf and install nginx. 
   ```bash
   sudo ./install.sh
