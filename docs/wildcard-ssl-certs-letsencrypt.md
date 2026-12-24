@@ -39,7 +39,9 @@ If `certbot.timer` isn't listed, enable it with `sudo systemctl enable --now cer
 >   ```
 >   sudo apt install python3-certbot-dns-route53
 >   sudo certbot certonly --agree-tos --dns-route53 --cert-name sandbox.xyz.net -d '*.sandbox.xyz.net' -d sandbox.xyz.net
+>   sudo systemctl reload nginx
 >   ```
+>   The reload makes nginx pick up the certificate if this replaces an existing one. It does nothing harmful otherwise.
 >   Other plugins: `python3-certbot-dns-cloudflare`, `python3-certbot-dns-google`, `python3-certbot-dns-digitalocean`, …
 
 # SSL Certificate renewal
