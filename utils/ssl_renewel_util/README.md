@@ -85,7 +85,7 @@ Run the script with the necessary permissions:
 sudo ./renew_ssl_certs.sh
 ```
 
-To automate renewal, a second script (`setup_ssl_cronjob.sh`) registers a cron job that runs `renew_ssl_certs.sh` daily; the renewal script itself only acts when the certificate is within 7 days of expiry, so no manual intervention is required.
+To automate renewal, a second script (`certs_renew_cron.sh`) registers a cron job that runs `renew_ssl_certs.sh` daily; the renewal script itself only acts when the certificate is within 7 days of expiry, so no manual intervention is required.
 
 # Schedule Certs Renew Cron Script
 
@@ -212,15 +212,15 @@ Log entries are timestamped and prefixed with `INFO`, `WARN`, or `ERROR`:
 ### Step 1 — Copy scripts to the VM
 
 ```bash
-scp renew_ssl_certs.sh setup_ssl_cronjob.sh ubuntu@<your-vm-ip>:~/
+scp renew_ssl_certs.sh certs_renew_cron.sh ubuntu@<your-vm-ip>:~/
 ```
 
 ### Step 2 — Run the setup script
 
-`setup_ssl_cronjob.sh` validates all prerequisites, copies `renew_ssl_certs.sh` into `/usr/local/bin/`, and registers the cron job. Run it once, from the directory containing both scripts.
+`certs_renew_cron.sh` validates all prerequisites, copies `renew_ssl_certs.sh` into `/usr/local/bin/`, and registers the cron job. Run it once, from the directory containing both scripts.
 
 ```bash
-sudo bash setup_ssl_cronjob.sh
+sudo bash certs_renew_cron.sh
 ```
 
 Expected output if everything is in place:
