@@ -189,7 +189,7 @@ The `CERT_*` values are the certificate policy from [SSL Certificates with Let's
 
 > **Older clients:** if a client you need doesn't trust ISRG Root X2, set `CERT_PREFERRED_CHAIN=""`. The certificate stays P-384, and the chain goes back to ISRG Root X1.
 >
-> **Existing certificates:** the script only renews when the certificate is within `DAYS_THRESHOLD` days of expiry, so an existing P-256 certificate moves to P-384 at its next renewal, not straight away.
+> **Existing certificates:** renew an existing P-256 certificate once by hand, as in [Moving an existing certificate to the policy](../../docs/wildcard-ssl-certs-letsencrypt.md#moving-an-existing-certificate-to-the-policy). Waiting doesn't work when `certbot.timer` is active: it renews about 30 days before expiry with the saved P-256 settings, so the script's `DAYS_THRESHOLD` window is never reached. If the script does run a renewal on a certificate whose key doesn't match the policy, it adds `--new-key`, so a lineage saved with `reuse_key = True` can still change curve.
 
 > The certificate to renew is **not** configured here — it is derived at runtime from the certificate nginx is serving (via `nginx -T`), so the same script works unchanged across hosts that serve different domains.
 

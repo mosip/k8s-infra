@@ -124,5 +124,13 @@ sudo grep -E "key_type|elliptic_curve|preferred_chain" /etc/letsencrypt/renewal/
 ```
 Expected: `key_type = ecdsa`, `elliptic_curve = secp384r1`, `preferred_chain = ISRG Root X2`.
 
+### Moving an existing certificate to the policy
+A certificate issued before the [certificate policy](#certificate-policy) (for example P-256, or the default chain) doesn't change by itself. `certbot.timer` renews it about 30 days before expiry with its saved settings, so it stays P-256, and the SSL renewal util never reaches its own window. Renew it once with the policy:
+```bash
+sudo certbot renew --cert-name <cert-name> --force-renewal --new-key \
+  --key-type ecdsa --elliptic-curve secp384r1 --preferred-chain "ISRG Root X2"
+```
+`<cert-name>` is the directory name under `/etc/letsencrypt/live/`. `--new-key` is needed if the certificate was saved with `reuse_key = True`, because certbot won't change the curve of a reused key otherwise. certbot saves the new settings, and the deploy hook reloads nginx. Then check the saved settings as above, and what nginx serves (see [Verify the certificate](#verify-the-certificate)) before relying on automatic renewal. For an Option B certificate, run the `certbot certonly --manual ...` command again with the same `--cert-name` instead.
+
 ### Manual renewal (Option B certificates)
 Run the same `certbot certonly --manual ...` command with the same `--cert-name`. certbot updates the existing certificate in place, and the deploy hook reloads nginx.
