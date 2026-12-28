@@ -109,5 +109,14 @@
   sed -i "s/<cluster-nodeport-postgres-of-all-nodes>/$upstream_server_postgres/g" /etc/nginx/nginx.conf &&
   sed -i "s/<cluster-nodeport-activemq-of-all-nodes>/$upstream_server_activemq/g" /etc/nginx/nginx.conf &&
   sed -i "s/<cluster-public-domain-names>/$server_name_public/g" /etc/nginx/nginx.conf &&
+  # The ML-KEM groups in nginx.conf.sample need OpenSSL >= 3.5 (mosip/infra#605).
+  # On older OpenSSL keep TLS 1.3 with the classical secp384r1 group only.
+  # nginx -V prints "built with OpenSSL X" and, if different, "(running with OpenSSL Y)"; use the last.
+  nginx_openssl=$(nginx -V 2>&1 | grep -oE '(built|running) with OpenSSL [0-9]+\.[0-9]+' | tail -1 | grep -oE '[0-9]+\.[0-9]+$' || true) &&
+  if ! printf '3.5\n%s\n' "$nginx_openssl" | sort -V -C; then
+    echo "nginx uses OpenSSL ${nginx_openssl:-unknown} (< 3.5): disabling post-quantum key exchange, using secp384r1 only."
+    sed -i "s/^\(\s*ssl_ecdh_curve\) .*;/\1 secp384r1;/" /etc/nginx/nginx.conf
+  fi &&
+  nginx -t &&
   systemctl restart nginx && systemctl enable nginx &&
   echo "Nginx installed succesfully."
